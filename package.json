@@ -1,0 +1,22 @@
+{
+  "name": "cucumber-ts-playwright-qademo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BDD UI tests for qademo.com with Cucumber.js, Playwright and TypeScript",
+  "scripts": {
+    "test": "cucumber-js src/test/features",
+    "typecheck": "tsc --noEmit",
+    "install-browsers": "playwright install chromium firefox webkit"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "1.62.0",
+    "@types/node": "^22.20.7",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.9.3",
+    "winston": "^3.19.0"
+  },
+  "engines": {
+    "node": ">=22.17"
+  }
+}
