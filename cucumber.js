@@ -13,8 +13,18 @@ module.exports = {
             "summary",
             "html:test-results/cucumber-report.html",
             "json:test-results/cucumber-report.json",
+            // the reporter's own output goes to a dummy file, results are written to resultsDir
+            "allure-cucumberjs/reporter:test-results/allure-reporter.txt",
         ],
-        formatOptions: { snippetInterface: "async-await" },
+        formatOptions: {
+            snippetInterface: "async-await",
+            // allure-cucumberjs options
+            resultsDir: "test-results/allure-results",
+            links: {
+                // @tmsLink=CART-1 -> TMS link "CART-1"
+                tms: { pattern: [/^@tmsLink=.+/], urlTemplate: "%s", nameTemplate: "%s" },
+            },
+        },
         parallel,
         retry,
     },

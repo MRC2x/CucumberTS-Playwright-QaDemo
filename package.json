@@ -4,14 +4,19 @@
   "private": true,
   "description": "BDD UI tests for qademo.com with Cucumber.js, Playwright and TypeScript",
   "scripts": {
+    "pretest": "node -e \"require('node:fs').rmSync('test-results/allure-results', { recursive: true, force: true })\"",
     "test": "cucumber-js src/test/features",
     "typecheck": "tsc --noEmit",
-    "install-browsers": "playwright install chromium firefox webkit"
+    "install-browsers": "playwright install chromium firefox webkit",
+    "report": "allure generate test-results/allure-results -o test-results/allure-report",
+    "report:open": "allure open test-results/allure-report"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
     "@playwright/test": "1.62.0",
     "@types/node": "^22.20.7",
+    "allure": "3.33.0",
+    "allure-cucumberjs": "3.16.0",
     "ts-node": "^10.9.2",
     "typescript": "~5.9.3",
     "winston": "^3.19.0"

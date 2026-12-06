@@ -47,7 +47,7 @@ After(async function (this: CustomWorld, { pickle, result }) {
     try {
         if (failed) {
             for (const page of this.context.pages())
-                this.attach(await page.screenshot({ fullPage: true }), { mediaType: "image/png", fileName: "Failure screenshot" });
+                this.attach(await page.screenshot({ fullPage: true }), { mediaType: "image/png", fileName: "Failure screenshot.png" });
         }
     } finally {
         // the trace is saved only for failed scenarios
@@ -57,13 +57,14 @@ After(async function (this: CustomWorld, { pickle, result }) {
 
     // videos are kept only for failed scenarios
     for (const video of videos) {
-        if (failed) this.attach(readFileSync(await video.path()), { mediaType: "video/webm", fileName: "Failure video" });
+        if (failed) this.attach(readFileSync(await video.path()), { mediaType: "video/webm", fileName: "Failure video.webm" });
         else await video.delete();
     }
 
     if (tracePath) {
-        // open with `npx playwright show-trace <file>` or drop it on https://trace.playwright.dev
-        this.attach(readFileSync(tracePath), { mediaType: "application/zip", fileName: "trace.zip" });
+        // Allure 3 renders this media type in its embedded trace viewer;
+        // otherwise open the file with `npx playwright show-trace <file>` or drop it on https://trace.playwright.dev
+        this.attach(readFileSync(tracePath), { mediaType: "application/vnd.allure.playwright-trace", fileName: "Failure trace.zip" });
         log.info(`Trace saved: ${tracePath}`);
     }
 
