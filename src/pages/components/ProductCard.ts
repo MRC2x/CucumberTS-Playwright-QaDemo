@@ -1,4 +1,5 @@
 import { Locator } from "@playwright/test";
+import { clickAndWaitForCartUpdate } from "./cartSync";
 
 export class ProductCard {
     readonly link: Locator;
@@ -21,6 +22,16 @@ export class ProductCard {
         this.price = root.locator("[data-testid^='product-price-']");
         this.addToCartButton = root.locator("[data-testid^='product-add-to-cart-']");
         this.removeFromCartButton = root.locator("[data-testid^='product-remove-from-cart-']");
+    }
+
+    /** Adds the product to the cart and waits until the server has applied it */
+    async addToCart(): Promise<void> {
+        await clickAndWaitForCartUpdate(this.addToCartButton);
+    }
+
+    /** Removes the product from the cart with the X button and waits until the server has applied it */
+    async removeFromCart(): Promise<void> {
+        await clickAndWaitForCartUpdate(this.removeFromCartButton);
     }
 
     static readonly selectors = {

@@ -22,6 +22,15 @@ function browserName(): BrowserName {
     return name as BrowserName;
 }
 
+function required(name: string): string {
+    const value = process.env[name]?.trim();
+
+    if (!value)
+        throw new Error(`Environment variable '${name}' is not set, pass it as ${name}=...`);
+
+    return value;
+}
+
 export const config = {
     baseUrl: process.env.BASE_URL ?? "https://qademo.com",
     browser: browserName(),
@@ -29,6 +38,15 @@ export const config = {
     video: bool("VIDEO", false),
     trace: bool("TRACE", true),
 } as const;
+
+/**
+ * Test user credentials, required only by signed-in scenarios, so they are read lazily:
+ * signed-out scenarios run without them, signed-in ones fail fast with a clear message
+ */
+export const credentials = {
+    get login(): string { return required("LOGIN"); },
+    get password(): string { return required("PASSWORD"); },
+};
 
 /** Timeouts in milliseconds, same values as in the JVM project */
 export const timeouts = {

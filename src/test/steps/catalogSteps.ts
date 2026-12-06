@@ -9,7 +9,7 @@ When("user randomly adds {int} available item from catalog", async function (thi
         log.info(`Adding item '${itemName}' to cart`);
         this.selectedProductNames.push(itemName);
 
-        await item.addToCartButton.click();
+        await item.addToCart();
     }
 });
 
@@ -24,4 +24,25 @@ Then("cart icon shows {int} items in the cart", async function (this: CustomWorl
 
 When("user clicks on the cart icon on the Catalog page", async function (this: CustomWorld) {
     await this.catalogPage.cartButton.click();
+});
+
+When("user selects any available item from catalog", async function (this: CustomWorld) {
+    const item = await this.catalogPage.randomAvailableProductCard();
+
+    const itemName = (await item.name.textContent())?.trim() ?? "";
+    log.info(`Selecting item '${itemName}' from catalog`);
+    this.selectedProductName = itemName;
+
+    await item.link.click();
+});
+
+Then("X button is present and active on the card of the added item", async function (this: CustomWorld) {
+    const { removeFromCartButton } = this.catalogPage.productCard(this.requireLastAddedProductName());
+
+    await expect(removeFromCartButton, "'X' button should be visible on the item card").toBeVisible();
+    await expect(removeFromCartButton, "'X' button should be enabled on the item card").toBeEnabled();
+});
+
+When("user clicks on the X button on the added item card", async function (this: CustomWorld) {
+    await this.catalogPage.productCard(this.requireLastAddedProductName()).removeFromCart();
 });

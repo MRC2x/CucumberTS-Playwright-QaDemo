@@ -20,13 +20,14 @@ src
 │   ├── hooks.ts        # browser per worker, context per scenario, failure attachments
 │   └── world.ts        # per-scenario state (page, context, selected products, page objects)
 ├── infra/
-│   ├── config.ts       # runtime parameters (env vars) and timeouts
+│   ├── config.ts       # runtime parameters (env vars), credentials and timeouts
+│   ├── auth.ts         # API sign-in
 │   ├── browser.ts      # browser launch
 │   ├── expect.ts       # Playwright expect with the project's default timeout
 │   └── logger.ts       # winston logger
 ├── pages/
-│   ├── components/     # reusable UI components (product card)
-│   └── *.ts            # page objects (Catalog, Cart)
+│   ├── components/     # reusable UI components (navigation bar, product card), cart sync helper
+│   └── *.ts            # page objects (Home, Catalog, Product, Cart)
 └── test/
     ├── features/       # .feature files
     └── steps/          # step definitions
@@ -36,6 +37,8 @@ Design notes:
 - **One browser per worker, one context per scenario.** Each worker process launches its own `Browser`; every scenario gets a fresh `BrowserContext`, so scenarios are isolated and can run in parallel.
 - **Per-scenario state lives in the Cucumber World** (`CustomWorld`), the counterpart of `TestContext` + PicoContainer DI in the JVM project. Step definitions use `function` (not arrow functions) to get `this: CustomWorld`.
 - **Assertions** are Playwright's web-first `expect` with a custom message: `expect(locator, "message").toHaveText(...)`.
+- **API sign-in.** "Signed-in user" steps log in through `/api/auth/login` and seed the session into the context, skipping the login UI.
+- **Cart changes wait for the server.** The cart is stored server-side and the UI updates optimistically, so clicks that add or remove items wait for the `/api/cart/items` response before the next step runs.
 
 ## Running locally
 
@@ -47,6 +50,7 @@ npm test                                   # all scenarios
 npm test -- --tags @CART-1                 # by tag expression
 BROWSER=firefox HEADLESS=true npm test     # with parameters
 PARALLEL=4 RETRY=2 VIDEO=true npm test
+LOGIN=<user> PASSWORD=<password> npm test  # signed-in scenarios need credentials
 npm run typecheck
 ```
 
@@ -68,6 +72,10 @@ Passed as environment variables.
 | `VIDEO`     | `false`              | Record video; kept and attached only for failed scenarios    |
 | `TRACE`     | `true`               | Record a Playwright trace; kept and attached only on failure |
 | `LOG_LEVEL` | `info`               | winston log level                                            |
+| `LOGIN`     | —                    | Test user login, required for signed-in scenarios            |
+| `PASSWORD`  | —                    | Test user password, required for signed-in scenarios         |
+
+`LOGIN` and `PASSWORD` are only read by signed-in scenarios; those fail fast with a clear message if they are missing.
 
 Scenarios tagged `@Ignore`, `@wip` or `@knownbug` are always excluded.
 
