@@ -1,7 +1,7 @@
 import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@cucumber/cucumber";
 import { Browser } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { launchBrowser } from "../infra/browser";
+import { launchBrowser, userAgentFor } from "../infra/browser";
 import { config, timeouts } from "../infra/config";
 import { log } from "../infra/logger";
 import { CustomWorld } from "./world";
@@ -11,10 +11,12 @@ setDefaultTimeout(timeouts.step);
 
 // one browser per worker process, reused by all its scenarios; every scenario gets a fresh context
 let browser: Browser;
+let userAgent: string | undefined;
 
 BeforeAll(async function () {
     log.info(`Launching ${config.browser} (headless: ${config.headless})`);
     browser = await launchBrowser();
+    userAgent = await userAgentFor(browser);
 });
 
 Before(async function (this: CustomWorld, { pickle }) {
@@ -22,6 +24,7 @@ Before(async function (this: CustomWorld, { pickle }) {
 
     this.context = await browser.newContext({
         baseURL: config.baseUrl,
+        userAgent,
         locale: "en-US",
         ignoreHTTPSErrors: true,
         viewport: { width: 1920, height: 1200 },
